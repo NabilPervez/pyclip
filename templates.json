@@ -1,0 +1,40 @@
+[
+  {
+    "id": "email_signature",
+    "name": "Email Signature",
+    "content": "Best regards,\n[Your Name]\n[Your Title]\n[Company Name]\n[Phone] | [Email]",
+    "category": "Email",
+    "created": "2025-09-15T12:54:23.229568",
+    "usage_count": 1
+  },
+  {
+    "id": "lorem_ipsum",
+    "name": "Lorem Ipsum",
+    "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "category": "Text",
+    "created": "2025-09-15T12:54:23.229587"
+  },
+  {
+    "id": "python_function",
+    "name": "Python Function Template",
+    "content": "def function_name(param1, param2):\n    \"\"\"\n    Description of the function\n    \n    Args:\n        param1: Description\n        param2: Description\n    \n    Returns:\n        Description of return value\n    \"\"\"\n    # Implementation here\n    return result",
+    "category": "Code",
+    "created": "2025-09-15T12:54:23.229589",
+    "usage_count": 1
+  },
+  {
+    "id": "html_boilerplate",
+    "name": "HTML5 Boilerplate",
+    "content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Document</title>\n</head>\n<body>\n    \n</body>\n</html>",
+    "category": "Code",
+    "created": "2025-09-15T12:54:23.229590"
+  },
+  {
+    "id": "test",
+    "name": "test",
+    "content": "test",
+    "category": "General",
+    "created": "2025-09-15T14:05:19.993677",
+    "usage_count": 3
+  }
+]

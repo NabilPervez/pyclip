@@ -1,0 +1,17 @@
+{
+  "max_history": 50,
+  "hotkey": "alt+c",
+  "auto_paste": true,
+  "show_images": true,
+  "window_width": 400,
+  "window_height": 300,
+  "ignored_windows": [],
+  "theme": "light",
+  "font_size": 10,
+  "preview_length": 100,
+  "auto_save": true,
+  "startup_with_windows": true,
+  "show_timestamps": true,
+  "group_by_app": false,
+  "image_preview_size": 64
+}
