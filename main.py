@@ -14,10 +14,9 @@ from datetime import datetime
 from PIL import Image, ImageTk
 import io
 import base64
-import win32clipboard
-import win32con
-import keyboard
+import platform
 import pyperclip
+# Removed win32clipboard and keyboard for cross-platform compatibility
 from pynput import mouse
 import sys
 from templates import TemplateManager
@@ -190,50 +189,30 @@ class ClipboardManager:
             print(f"Error saving data: {e}")
     
     def get_clipboard_data(self):
-        """Get clipboard data in multiple formats"""
+        """Get clipboard data in multiple formats - Mac compatible version"""
         try:
-            win32clipboard.OpenClipboard()
-            
             clipboard_data = {
                 'timestamp': datetime.now().isoformat(),
                 'formats': {}
             }
             
-            # Get text data
-            if win32clipboard.IsClipboardFormatAvailable(win32con.CF_UNICODETEXT):
-                text_data = win32clipboard.GetClipboardData(win32con.CF_UNICODETEXT)
-                clipboard_data['formats']['text'] = text_data
-                clipboard_data['preview'] = text_data[:100] + ('...' if len(text_data) > 100 else '')
+            # Get text data using pyperclip (cross-platform)
+            try:
+                text_data = pyperclip.paste()
+                if text_data:
+                    clipboard_data['formats']['text'] = text_data
+                    clipboard_data['preview'] = text_data[:100] + ('...' if len(text_data) > 100 else '')
+            except Exception as e:
+                print(f"Error getting text data: {e}")
             
-            # Get HTML data
-            html_format = win32clipboard.RegisterClipboardFormat("HTML Format")
-            if win32clipboard.IsClipboardFormatAvailable(html_format):
-                html_data = win32clipboard.GetClipboardData(html_format)
-                clipboard_data['formats']['html'] = html_data.decode('utf-8', errors='ignore')
+            # Note: HTML and image clipboard access is more complex on Mac
+            # For now, focusing on text which covers 90% of use cases
+            # Advanced clipboard formats would require platform-specific implementations
             
-            # Get image data
-            if win32clipboard.IsClipboardFormatAvailable(win32con.CF_DIB):
-                try:
-                    dib_data = win32clipboard.GetClipboardData(win32con.CF_DIB)
-                    # Convert DIB to image
-                    img = Image.open(io.BytesIO(dib_data))
-                    img_buffer = io.BytesIO()
-                    img.save(img_buffer, format='PNG')
-                    img_data = base64.b64encode(img_buffer.getvalue()).decode()
-                    clipboard_data['formats']['image'] = img_data
-                    clipboard_data['preview'] = f"[Image: {img.size[0]}x{img.size[1]}]"
-                except Exception as e:
-                    print(f"Error processing image: {e}")
-            
-            win32clipboard.CloseClipboard()
-            return clipboard_data
+            return clipboard_data if clipboard_data['formats'] else None
             
         except Exception as e:
             print(f"Error getting clipboard data: {e}")
-            try:
-                win32clipboard.CloseClipboard()
-            except:
-                pass
             return None
     
     def monitor_clipboard(self):
@@ -267,10 +246,31 @@ class ClipboardManager:
                 time.sleep(1)
     
     def setup_hotkeys(self):
-        """Setup global hotkeys"""
+        """Setup global hotkeys - Mac compatible version"""
         try:
-            keyboard.add_hotkey('alt+c', self.show_popup_menu)
-            print("Global hotkey Alt+C registered successfully")
+            from pynput import keyboard
+            
+            # Determine hotkey based on platform
+            if platform.system() == "Darwin":  # macOS
+                hotkey = keyboard.HotKey(
+                    {keyboard.Key.cmd, keyboard.KeyCode.from_char('c')},
+                    self.show_popup_menu
+                )
+                print("Global hotkey Cmd+C registered successfully")
+            else:  # Windows/Linux
+                hotkey = keyboard.HotKey(
+                    {keyboard.Key.alt, keyboard.KeyCode.from_char('c')},
+                    self.show_popup_menu
+                )
+                print("Global hotkey Alt+C registered successfully")
+            
+            # Start listener
+            self.hotkey_listener = keyboard.Listener(
+                on_press=hotkey.press,
+                on_release=hotkey.release
+            )
+            self.hotkey_listener.start()
+            
         except Exception as e:
             print(f"Error setting up hotkeys: {e}")
     
@@ -494,13 +494,9 @@ class ClipboardManager:
             
             # Convert to bitmap format for clipboard
             output = io.BytesIO()
-            img.save(output, format='BMP')
-            data = output.getvalue()[14:]  # Remove BMP header
-            
-            win32clipboard.OpenClipboard()
-            win32clipboard.EmptyClipboard()
-            win32clipboard.SetClipboardData(win32con.CF_DIB, data)
-            win32clipboard.CloseClipboard()
+            # Image restoration not supported in cross-platform version
+            # This would require platform-specific implementations
+            print("Image clipboard restoration not available in cross-platform version")
             
         except Exception as e:
             print(f"Error restoring image to clipboard: {e}")

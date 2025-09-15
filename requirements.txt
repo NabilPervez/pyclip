@@ -2,5 +2,5 @@ pyperclip==1.8.2
 pynput==1.7.6
 tkinter-tooltip==2.1.0
 Pillow==10.0.1
-pywin32==306
-keyboard==0.13.5
+# Removed pywin32 - Windows only
+# Removed keyboard - cross-platform issues
